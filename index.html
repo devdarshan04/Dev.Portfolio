@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dev Darshan G | Software Developer &amp; AI Technology</title>
+  
+  <!-- Premium Fonts Matching Reference Poster -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --neon-red: #ff2a3a;
+      --deep-red: #d31225;
+      --dark-red-glow: rgba(255, 42, 58, 0.35);
+      --intense-glow: rgba(255, 42, 58, 0.7);
+      --card-border: rgba(255, 42, 58, 0.35);
+      --card-border-hover: rgba(255, 42, 58, 0.85);
+      --text-white: #ffffff;
+      --text-gray: #cbd5e1;
+      --text-dim: #94a3b8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: #000000;
+      color: var(--text-white);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      background: #000000;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Fixed Background Canvas for 300-Frame Scroll Animation - 100% Unobstructed */
+    #canvas-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    #canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Subtle edge vignette to blend canvas seamlessly into pure black */
+    .canvas-vignette {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(circle at center, transparent 60%, rgba(0, 0, 0, 0.75) 100%);
+    }
+
+    /* Top Red Neon Scroll Progress Bar */
+    #scroll-progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, #ff2a3a, #ff6b7a, #ff2a3a);
+      box-shadow: 0 0 10px #ff2a3a, 0 0 20px #ff2a3a;
+      z-index: 9999;
+      transition: width 0.05s ease-out;
+    }
+
+    /* Floating Quick-Nav Indicators on Right Side */
+    .side-nav {
+      position: fixed;
+      right: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .nav-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 42, 58, 0.4);
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .nav-dot:hover,
+    .nav-dot.active {
+      background: var(--neon-red);
+      box-shadow: 0 0 12px var(--neon-red), 0 0 20px var(--neon-red);
+      transform: scale(1.35);
+    }
+
+    .nav-dot .tooltip {
+      position: absolute;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%) translateX(10px);
+      background: rgba(0, 0, 0, 0.85);
+      border: 1px solid var(--neon-red);
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      font-weight: 600;
+    }
+
+    .nav-dot:hover .tooltip {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    /* Main Foreground Content Layer - Transparent Directly on Canvas */
+    .content-container {
+      position: relative;
+      z-index: 10;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 28px 120px;
+    }
+
+    /* Top Navigation Header */
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0 20px;
+      border-bottom: 1px solid rgba(255, 42, 58, 0.25);
+      margin-bottom: 30px;
+    }
+
+    .header-role-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .header-tag-red {
+      color: var(--neon-red);
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-shadow: 0 0 12px var(--dark-red-glow);
+    }
+
+    .header-tag-sub {
+      color: var(--text-gray);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .header-status-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #ffffff;
+      background: transparent;
+      padding: 6px 14px;
+      border: 1px solid rgba(255, 42, 58, 0.4);
+      border-radius: 20px;
+      box-shadow: 0 0 15px rgba(255, 42, 58, 0.2);
+    }
+
+    .status-pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--neon-red);
+      box-shadow: 0 0 8px var(--neon-red);
+      animation: pulseAnim 1.8s infinite;
+    }
+
+    .plus-sign {
+      color: var(--neon-red);
+      font-size: 1.1rem;
+      font-weight: 900;
+      margin-left: 2px;
+    }
+
+    @keyframes pulseAnim {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+
+    /* Giant Top Banner Title Matching Reference */
+    .top-banner-title {
+      font-family: 'Bebas Neue', 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(4.5rem, 11vw, 8.8rem);
+      font-weight: 900;
+      letter-spacing: 5px;
+      line-height: 0.95;
+      color: var(--neon-red);
+      text-align: left;
+      text-transform: uppercase;
+      margin-bottom: 25px;
+      text-shadow: 0 0 25px rgba(255, 42, 58, 0.65), 0 0 50px rgba(255, 42, 58, 0.3);
+      user-select: none;
+    }
+
+    /* Hero Section Two Columns */
+    .hero-section {
+      min-height: 78vh;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+      gap: 40px;
+      margin-bottom: 90px;
+      position: relative;
+    }
+
+    .hero-content-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      z-index: 2;
+    }
+
+    .hero-script-greeting {
+      font-family: 'Caveat', cursive;
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: #ff3344;
+      line-height: 1;
+      transform: rotate(-3deg);
+      margin-bottom: 6px;
+      text-shadow: 0 0 15px rgba(255, 42, 58, 0.6), 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .hero-primary-name {
+      font-size: clamp(2.6rem, 4.8vw, 4rem);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      line-height: 1.05;
+      color: #ffffff;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 15px rgba(0, 0, 0, 0.95);
+    }
+
+    .hero-degree-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #f1f5f9;
+      margin-bottom: 16px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .hero-bio-desc {
+      font-size: 0.98rem;
+      color: var(--text-gray);
+      line-height: 1.65;
+      max-width: 500px;
+      margin-bottom: 22px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+    }
+
+    .hero-location-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: transparent;
+      padding: 6px 14px;
+      border: 1px solid rgba(255, 42, 58, 0.35);
+      border-radius: 8px;
+      box-shadow: 0 0 15px rgba(255, 42, 58, 0.15);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .hero-location-pill svg {
+      color: var(--neon-red);
+      flex-shrink: 0;
+    }
+
+    /* Hero Visual Column: Glowing Floating Laptop + 3 Vertical Badges */
+    .hero-visual-col {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 24px;
+      position: relative;
+    }
+
+    .laptop-showcase-box {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      perspective: 1200px;
+      transform-style: preserve-3d;
+      padding: 15px 0 35px;
+      transition: transform 0.1s ease-out;
+    }
+
+    /* Levitating Floor Shadow & Reflection */
+    .laptop-floor-shadow {
+      position: absolute;
+      bottom: 5px;
+      left: 12%;
+      width: 76%;
+      height: 38px;
+      background: radial-gradient(ellipse at center, rgba(255, 42, 58, 0.75) 0%, rgba(255, 42, 58, 0.28) 45%, transparent 75%);
+      border-radius: 50%;
+      filter: blur(14px);
+      animation: levitateShadow 6s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes levitateShadow {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.85;
+        filter: blur(14px);
+      }
+      50% {
+        transform: scale(0.76) translateY(12px);
+        opacity: 0.38;
+        filter: blur(24px);
+      }
+    }
+
+    /* Subtle Cyber Platform Horizon Halo */
+    .laptop-cyber-halo {
+      position: absolute;
+      bottom: 12px;
+      left: 5%;
+      width: 90%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 42, 58, 0.75) 50%, transparent 100%);
+      box-shadow: 0 0 16px rgba(255, 42, 58, 0.65);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Floating Stage with smooth 3D levitation loop */
+    .laptop-floating-stage {
+      position: relative;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transform-style: preserve-3d;
+      animation: levitateLaptop 6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      z-index: 2;
+    }
+
+    @keyframes levitateLaptop {
+      0% {
+        transform: translateY(0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+      }
+      25% {
+        transform: translateY(-14px) rotateX(2.5deg) rotateY(-1.5deg) rotateZ(0.8deg);
+      }
+      50% {
+        transform: translateY(-24px) rotateX(4deg) rotateY(-2.5deg) rotateZ(-0.5deg);
+      }
+      75% {
+        transform: translateY(-10px) rotateX(1.5deg) rotateY(1deg) rotateZ(0.5deg);
+      }
+      100% {
+        transform: translateY(0px) rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+      }
+    }
+
+    .laptop-ambient-glow {
+      position: absolute;
+      width: 110%;
+      height: 110%;
+      top: -5%;
+      left: -5%;
+      background: radial-gradient(circle at 60% 45%, rgba(255, 42, 58, 0.45) 0%, rgba(255, 42, 58, 0.15) 45%, transparent 70%);
+      filter: blur(35px);
+      z-index: 1;
+      pointer-events: none;
+      animation: pulseGlow 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      0% { opacity: 0.6; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    .laptop-img-render {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      position: relative;
+      z-index: 3;
+      filter: drop-shadow(0 0 30px rgba(255, 42, 58, 0.6));
+      transition: filter 0.4s ease;
+      will-change: transform, filter;
+    }
+
+    .laptop-showcase-box:hover .laptop-img-render {
+      filter: drop-shadow(0 0 45px rgba(255, 42, 58, 0.9));
+    }
+
+    /* Floating Holographic Cyber Tiles */
+    .floating-holo-tile {
+      position: absolute;
+      border: 1.5px solid rgba(255, 42, 58, 0.65);
+      border-radius: 4px;
+      background: rgba(255, 42, 58, 0.08);
+      box-shadow: 0 0 15px rgba(255, 42, 58, 0.35), inset 0 0 10px rgba(255, 42, 58, 0.15);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .tile-1 {
+      width: 44px;
+      height: 38px;
+      top: 15%;
+      right: 2%;
+      transform: rotate(12deg) skew(-5deg);
+      animation: floatTile1 5.5s ease-in-out infinite alternate;
+    }
+
+    .tile-2 {
+      width: 36px;
+      height: 32px;
+      top: 35%;
+      left: -4%;
+      transform: rotate(-15deg) skew(6deg);
+      animation: floatTile2 6.5s ease-in-out infinite alternate;
+    }
+
+    .tile-3 {
+      width: 52px;
+      height: 36px;
+      bottom: 25%;
+      right: -8%;
+      transform: rotate(8deg) skew(-4deg);
+      animation: floatTile3 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatTile1 {
+      0% { transform: translateY(0) rotate(12deg) skew(-5deg); opacity: 0.6; }
+      100% { transform: translateY(-16px) rotate(16deg) skew(-3deg); opacity: 0.95; }
+    }
+
+    @keyframes floatTile2 {
+      0% { transform: translateY(0) rotate(-15deg) skew(6deg); opacity: 0.5; }
+      100% { transform: translateY(-14px) rotate(-10deg) skew(8deg); opacity: 0.85; }
+    }
+
+    @keyframes floatTile3 {
+      0% { transform: translateY(0) rotate(8deg) skew(-4deg); opacity: 0.65; }
+      100% { transform: translateY(-18px) rotate(4deg) skew(-2deg); opacity: 1; }
+    }
+
+    /* 3 Badges Stack on Right of Laptop */
+    .hero-badges-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex-shrink: 0;
+      z-index: 3;
+    }
+
+    .hero-badge-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      padding: 6px 12px 6px 6px;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 42, 58, 0.35);
+      transition: all 0.3s ease;
+      box-shadow: 0 0 15px rgba(255, 42, 58, 0.12);
+    }
+
+    .hero-badge-pill:hover {
+      border-color: var(--neon-red);
+      transform: translateX(-4px);
+      box-shadow: 0 0 20px rgba(255, 42, 58, 0.35);
+    }
+
+    .badge-icon-disc {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 42, 58, 0.15);
+      border: 1px solid var(--neon-red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--neon-red);
+      box-shadow: 0 0 10px rgba(255, 42, 58, 0.3);
+      flex-shrink: 0;
+    }
+
+    .badge-label-text {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Angular Tech Divider Line */
+    .tech-laser-divider {
+      position: relative;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(255, 42, 58, 0.8) 0%, rgba(255, 42, 58, 0.3) 70%, transparent 100%);
+      margin: 40px 0 65px;
+      box-shadow: 0 0 12px rgba(255, 42, 58, 0.45);
+    }
+
+    .tech-laser-divider::after {
+      content: '';
+      position: absolute;
+      right: 25%;
+      top: -3px;
+      width: 25px;
+      height: 8px;
+      background: var(--neon-red);
+      clip-path: polygon(0 0, 100% 0, 80% 100%, 0% 100%);
+      box-shadow: 0 0 15px var(--neon-red);
+    }
+
+    /* Section Headings */
+    .section-header-wrap {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .section-title-text {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #ffffff;
+      white-space: nowrap;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+
+    .section-title-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 42, 58, 0.6) 0%, rgba(255, 42, 58, 0.05) 100%);
+      box-shadow: 0 0 8px rgba(255, 42, 58, 0.2);
+    }
+
+    /* Selected Projects 3-Card Grid - Direct Transparent on Background */
+    #projects-section {
+      min-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin-bottom: 90px;
+    }
+
+    .projects-grid-layout {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .project-neon-card {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 26px 24px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 0 20px rgba(255, 42, 58, 0.1);
+    }
+
+    .project-neon-card:hover {
+      border-color: var(--card-border-hover);
+      box-shadow: 0 0 30px rgba(255, 42, 58, 0.3);
+      transform: translateY(-5px);
+    }
+
+    .card-header-icon-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .card-neon-circle-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(255, 42, 58, 0.1);
+      border: 1.5px solid var(--neon-red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--neon-red);
+      box-shadow: 0 0 16px rgba(255, 42, 58, 0.28);
+    }
+
+    /* Waveform visual next to mic */
+    .soundwave-container {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 24px;
+    }
+
+    .soundwave-bar {
+      width: 3px;
+      background: var(--neon-red);
+      border-radius: 2px;
+      box-shadow: 0 0 6px var(--neon-red);
+      animation: soundwaveBounce 1.2s ease-in-out infinite alternate;
+    }
+
+    .soundwave-bar:nth-child(1) { height: 8px; animation-delay: 0.1s; }
+    .soundwave-bar:nth-child(2) { height: 16px; animation-delay: 0.3s; }
+    .soundwave-bar:nth-child(3) { height: 22px; animation-delay: 0.5s; }
+    .soundwave-bar:nth-child(4) { height: 12px; animation-delay: 0.2s; }
+    .soundwave-bar:nth-child(5) { height: 18px; animation-delay: 0.4s; }
+    .soundwave-bar:nth-child(6) { height: 24px; animation-delay: 0.6s; }
+    .soundwave-bar:nth-child(7) { height: 14px; animation-delay: 0.3s; }
+    .soundwave-bar:nth-child(8) { height: 7px; animation-delay: 0.15s; }
+
+    @keyframes soundwaveBounce {
+      0% { transform: scaleY(0.4); opacity: 0.5; }
+      100% { transform: scaleY(1); opacity: 1; }
+    }
+
+    /* Rising bar chart visual */
+    .growth-chart-visual {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 26px;
+      position: relative;
+    }
+
+    .chart-col {
+      width: 5px;
+      background: var(--neon-red);
+      border-radius: 1px;
+      box-shadow: 0 0 6px var(--neon-red);
+    }
+
+    .chart-col:nth-child(1) { height: 8px; }
+    .chart-col:nth-child(2) { height: 13px; }
+    .chart-col:nth-child(3) { height: 18px; }
+    .chart-col:nth-child(4) { height: 24px; }
+
+    .chart-arrow-svg {
+      position: absolute;
+      top: -4px;
+      right: -10px;
+      color: var(--neon-red);
+      filter: drop-shadow(0 0 4px var(--neon-red));
+    }
+
+    /* Plant sprout visual */
+    .plant-sprout-wrap {
+      color: var(--neon-red);
+      filter: drop-shadow(0 0 6px var(--neon-red));
+    }
+
+    .project-card-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+
+    .project-card-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-gray);
+      line-height: 1.4;
+      margin-bottom: 18px;
+      min-height: 38px;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .project-tech-badge-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-self: flex-start;
+    }
+
+    .project-pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: transparent;
+      border: 1px solid rgba(255, 42, 58, 0.4);
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 42, 58, 0.15);
+    }
+
+    .tech-mini-square {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      border: 1px solid rgba(255, 42, 58, 0.5);
+      color: #ffffff;
+      background: transparent;
+      box-shadow: 0 0 8px rgba(255, 42, 58, 0.2);
+    }
+
+    .sq-orange { border-color: #ff5722; color: #ff5722; }
+    .sq-blue { border-color: #03a9f4; color: #03a9f4; }
+    .sq-yellow { border-color: #ffeb3b; color: #ffeb3b; }
+
+    .project-body-desc {
+      font-size: 0.88rem;
+      color: var(--text-gray);
+      line-height: 1.55;
+      margin-top: auto;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.95);
+    }
+
+    /* 3-Column Section: Education & Skills, Work Process, Quote Card */
+    .three-column-grid {
+      min-height: 80vh;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 0.9fr;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 90px;
+    }
+
+    .column-panel-card {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 26px 24px;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 20px rgba(255, 42, 58, 0.1);
+    }
+
+    .column-panel-card:hover {
+      border-color: var(--card-border-hover);
+      box-shadow: 0 0 28px rgba(255, 42, 58, 0.25);
+    }
+
+    .panel-header-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 20px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+
+    .red-sub-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--neon-red);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: block;
+      text-shadow: 0 0 10px var(--dark-red-glow);
+    }
+
+    .ed-degree-text {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    .ed-institution-text {
+      font-size: 0.85rem;
+      color: var(--text-gray);
+      line-height: 1.45;
+      margin-bottom: 24px;
+    }
+
+    /* Skills Pill Cloud */
+    .skills-cloud-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .skill-capsule-tag {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 20px;
+      padding: 5px 13px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #ffffff;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+    }
+
+    .skill-capsule-tag:hover {
+      border-color: var(--neon-red);
+      color: #ffffff;
+      box-shadow: 0 0 15px rgba(255, 42, 58, 0.4);
+      transform: translateY(-2px);
+    }
+
+    /* Work Process List */
+    .process-timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .process-item-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: transform 0.2s ease;
+    }
+
+    .process-item-row:hover {
+      transform: translateX(4px);
+    }
+
+    .process-circle-wrap {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--neon-red);
+      background: rgba(255, 42, 58, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--neon-red);
+      flex-shrink: 0;
+      box-shadow: 0 0 10px rgba(255, 42, 58, 0.22);
+    }
+
+    .process-content-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .process-name-text {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--neon-red);
+      letter-spacing: 0.5px;
+      text-shadow: 0 0 8px var(--dark-red-glow);
+    }
+
+    .process-desc-sub {
+      font-size: 0.78rem;
+      color: var(--text-gray);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Quote Display Card */
+    .quote-showcase-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .big-neon-quote-mark {
+      font-size: 3.6rem;
+      color: var(--neon-red);
+      line-height: 1;
+      margin-bottom: 14px;
+      font-family: Georgia, serif;
+      text-shadow: 0 0 20px var(--dark-red-glow);
+    }
+
+    .quote-statement {
+      font-size: 1.36rem;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #ffffff;
+      margin-bottom: 22px;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
+      position: relative;
+      z-index: 2;
+    }
+
+    .quote-accent-bar {
+      width: 44px;
+      height: 3px;
+      background: var(--neon-red);
+      border-radius: 2px;
+      box-shadow: 0 0 10px var(--neon-red);
+      margin-bottom: 20px;
+    }
+
+    .quote-mesh-graphic {
+      width: 100%;
+      height: 60px;
+      opacity: 0.6;
+      margin-top: auto;
+    }
+
+    /* Bottom Contact Section Matching Reference Image */
+    .bottom-cta-section {
+      min-height: 45vh;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 30px;
+      align-items: center;
+      position: relative;
+      padding: 60px 0 40px;
+      border-top: 1px solid rgba(255, 42, 58, 0.35);
+    }
+
+    .cta-message-left {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cta-sub-lead {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+
+    .cta-hero-lead {
+      font-size: clamp(2rem, 3.8vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--neon-red);
+      line-height: 1.08;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      text-shadow: 0 0 25px rgba(255, 42, 58, 0.65);
+    }
+
+    .cta-arrows-icon {
+      color: var(--neon-red);
+      letter-spacing: -2px;
+      text-shadow: 0 0 15px var(--neon-red);
+      display: inline-block;
+      animation: pulseArrow 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulseArrow {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(8px); }
+    }
+
+    /* Working Contact Links Box Matching Reference */
+    .contact-card-box {
+      background: transparent;
+      border: 1px solid rgba(255, 42, 58, 0.55);
+      border-radius: 14px;
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 0 25px rgba(255, 42, 58, 0.15);
+      transition: all 0.3s ease;
+    }
+
+    .contact-card-box:hover {
+      border-color: var(--neon-red);
+      box-shadow: 0 0 35px rgba(255, 42, 58, 0.35);
+    }
+
+    .contact-action-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    .contact-action-item:hover {
+      background: rgba(255, 42, 58, 0.12);
+      transform: translateX(5px);
+      color: #ffffff;
+    }
+
+    .contact-disc-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 42, 58, 0.15);
+      border: 1.5px solid var(--neon-red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--neon-red);
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(255, 42, 58, 0.25);
+      transition: all 0.25s ease;
+    }
+
+    .contact-action-item:hover .contact-disc-icon {
+      background: var(--neon-red);
+      color: #ffffff;
+      box-shadow: 0 0 18px var(--neon-red);
+    }
+
+    .contact-link-url {
+      word-break: break-all;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Scroll-Driven Entrance Animations */
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(35px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+
+    .scroll-reveal.is-in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Staggered Card Entrance Delays */
+    .delay-1 { transition-delay: 0.1s; }
+    .delay-2 { transition-delay: 0.22s; }
+    .delay-3 { transition-delay: 0.34s; }
+    .delay-4 { transition-delay: 0.46s; }
+
+    /* Minimalist Neon Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #000000;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #262626;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--neon-red);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .top-banner-title {
+        font-size: clamp(3.2rem, 9vw, 5.5rem);
+      }
+
+      .hero-section {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+
+      .hero-visual-col {
+        justify-content: center;
+      }
+
+      .laptop-showcase-box {
+        max-width: 420px;
+      }
+
+      .projects-grid-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .three-column-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .bottom-cta-section {
+        grid-template-columns: 1fr;
+      }
+
+      .side-nav {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .content-container {
+        padding: 16px 18px 80px;
+      }
+
+      .top-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .hero-visual-col {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .laptop-showcase-box {
+        max-width: 320px;
+      }
+
+      .hero-badges-column {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Top Neon Red Laser Scroll Progress Bar -->
+  <div id="scroll-progress-bar"></div>
+
+  <!-- Fixed Fullscreen Canvas for 300-Frame Scroll Video Animation - 100% Unobstructed -->
+  <div id="canvas-container">
+    <canvas id="canvas"></canvas>
+  </div>
+  <div class="canvas-vignette"></div>
+
+  <!-- Floating Quick-Nav Indicators -->
+  <aside class="side-nav" aria-label="Page Sections Navigation">
+    <a href="#hero-section" class="nav-dot active" aria-label="Go to Hero Section">
+      <span class="tooltip">Top / Intro</span>
+    </a>
+    <a href="#projects-section" class="nav-dot" aria-label="Go to Selected Projects">
+      <span class="tooltip">Projects</span>
+    </a>
+    <a href="#skills-process-section" class="nav-dot" aria-label="Go to Skills &amp; Process">
+      <span class="tooltip">Skills &amp; Process</span>
+    </a>
+    <a href="#contact-section" class="nav-dot" aria-label="Go to Contact">
+      <span class="tooltip">Connect</span>
+    </a>
+  </aside>
+
+  <!-- Foreground Content Layer Directly on Background -->
+  <main class="content-container">
+
+    <!-- Top Navigation Header Matching Reference Image -->
+    <header class="top-header scroll-reveal">
+      <div class="header-role-block">
+        <span class="header-tag-red">SOFTWARE DEVELOPER</span>
+        <span class="header-tag-sub">B.Tech Information Technology</span>
+      </div>
+      <div class="header-status-badge">
+        <span class="status-pulse-dot"></span>
+        <span>AVAILABLE FOR PROJECTS</span>
+        <span class="plus-sign">+</span>
+      </div>
+    </header>
+
+    <!-- Giant Top Headline: DEV DARSHAN G -->
+    <div class="top-banner-title scroll-reveal">DEV DARSHAN G</div>
+
+    <!-- Hero Section: Left Bio + Right 3D Glowing Laptop & Badges -->
+    <section id="hero-section" class="hero-section scroll-reveal delay-1">
+      <!-- Left Column -->
+      <div class="hero-content-col">
+        <div class="hero-script-greeting">Hello, I'm</div>
+        <h1 class="hero-primary-name">DEV DARSHAN G</h1>
+        <h2 class="hero-degree-title">B.TECH INFORMATION TECHNOLOGY</h2>
+        <p class="hero-bio-desc">
+          Building practical web, AI and hardware-based solutions while strengthening Python, Java and problem-solving
+          skills.
+        </p>
+        <div class="hero-location-pill">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          <span>Coimbatore, Tamil Nadu</span>
+        </div>
+      </div>
+
+      <!-- Right Column: 3D Glowing Red Floating Laptop + 3 Feature Badges -->
+      <div class="hero-visual-col">
+        <div class="laptop-showcase-box" id="laptop-box">
+          <!-- Levitating Floor Shadow & Cyber Horizon Halo -->
+          <div class="laptop-floor-shadow"></div>
+          <div class="laptop-cyber-halo"></div>
+
+          <!-- 3D Floating Stage with organic levitation loop -->
+          <div class="laptop-floating-stage">
+            <div class="laptop-ambient-glow"></div>
+
+            <!-- Floating Holographic Glass Tiles -->
+            <div class="floating-holo-tile tile-1" aria-hidden="true"></div>
+            <div class="floating-holo-tile tile-2" aria-hidden="true"></div>
+            <div class="floating-holo-tile tile-3" aria-hidden="true"></div>
+
+            <!-- High-Resolution Reference Floating Laptop Render -->
+            <img src="images/hero-laptop.png" alt="Dev Darshan 3D Glowing Floating Laptop" class="laptop-img-render" />
+          </div>
+        </div>
+        <div class="hero-badges-column">
+          <!-- Badge 1: Build Innovative Solutions -->
+          <div class="hero-badge-pill">
+            <div class="badge-icon-disc">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="m12 15 2 2 4-4" />
+                <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+                <path
+                  d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+              </svg>
+            </div>
+            <span class="badge-label-text">Build Innovative Solutions</span>
+          </div>
+
+          <!-- Badge 2: Learn & Grow -->
+          <div class="hero-badge-pill">
+            <div class="badge-icon-disc">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10" />
+                <line x1="12" y1="20" x2="12" y2="4" />
+                <line x1="6" y1="20" x2="6" y2="14" />
+                <polyline points="4 9 12 3 20 8" />
+              </svg>
+            </div>
+            <span class="badge-label-text">Learn &amp; Grow</span>
+          </div>
+
+          <!-- Badge 3: Create Impact -->
+          <div class="hero-badge-pill">
+            <div class="badge-icon-disc">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polygon
+                  points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+            </div>
+            <span class="badge-label-text">Create Impact</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sleek Tech Divider -->
+    <div class="tech-laser-divider scroll-reveal"></div>
+
+    <!-- Section 2: Selected Projects -->
+    <section id="projects-section" class="scroll-reveal">
+      <div class="section-header-wrap">
+        <h2 class="section-title-text">SELECTED PROJECTS</h2>
+        <div class="section-title-line"></div>
+      </div>
+
+      <div class="projects-grid-layout">
+        <!-- Project 1: NEXUS -->
+        <article class="project-neon-card scroll-reveal delay-1">
+          <div class="card-header-icon-row">
+            <div class="card-neon-circle-icon">
+              <!-- Mic icon -->
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                <line x1="12" x2="12" y1="19" y2="22" />
+              </svg>
+            </div>
+            <!-- Dynamic Audio Soundwave visual -->
+            <div class="soundwave-container" aria-hidden="true">
+              <div class="soundwave-bar"></div>
+              <div class="soundwave-bar"></div>
+              <div class="soundwave-bar"></div>
+              <div class="soundwave-bar"></div>
+              <div class="soundwave-bar"></div>
+              <div class="soundwave-bar"></div>
+              <div class="soundwave-bar"></div>
+              <div class="soundwave-bar"></div>
+            </div>
+          </div>
+          <h3 class="project-card-title">NEXUS</h3>
+          <p class="project-card-subtitle">AI Voice Assistant for Smart Desktop Automation</p>
+          <div class="project-tech-badge-wrap">
+            <span class="project-pill-tag">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M11.95 2C6.46 2 6.8 4.38 6.8 4.38l.01 2.47h5.24v.74H4.37S2 7.2 2 12.69c0 5.49 2.06 5.28 2.06 5.28h1.23v-1.74s-.07-2.06 2.06-2.06h5.36s1.99.03 1.99-1.92V7.12S15.17 2 11.95 2zM9.54 3.7a.88.88 0 1 1 0 1.76.88.88 0 0 1 0-1.76zM12.05 22c5.49 0 5.15-2.38 5.15-2.38l-.01-2.47h-5.24v-.74h7.68s2.37.39 2.37-5.1c0-5.49-2.06-5.28-2.06-5.28h-1.23v1.74s.07 2.06-2.06 2.06h-5.36s-1.99-.03-1.99 1.92v5.13S8.83 22 12.05 22zm2.41-1.7a.88.88 0 1 1 0-1.76.88.88 0 0 1 0 1.76z" />
+              </svg>
+              Python
+            </span>
+          </div>
+          <p class="project-body-desc">
+            Voice-based desktop tasks, time functions, Wikipedia information retrieval.
+          </p>
+        </article>
+
+        <!-- Project 2: KARIGARAI -->
+        <article class="project-neon-card scroll-reveal delay-2">
+          <div class="card-header-icon-row">
+            <div class="card-neon-circle-icon">
+              <!-- Storefront / Market icon -->
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
+                <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
+                <path d="M2 7h20" />
+              </svg>
+            </div>
+            <!-- Rising Growth Chart with Arrow -->
+            <div class="growth-chart-visual" aria-hidden="true">
+              <div class="chart-col"></div>
+              <div class="chart-col"></div>
+              <div class="chart-col"></div>
+              <div class="chart-col"></div>
+              <svg class="chart-arrow-svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="18 15 18 9 12 9" />
+                <line x1="6" y1="21" x2="18" y2="9" />
+              </svg>
+            </div>
+          </div>
+          <h3 class="project-card-title">KARIGARAI</h3>
+          <p class="project-card-subtitle">AI-Powered Virtual Business Manager</p>
+          <div class="project-tech-badge-wrap">
+            <span class="tech-mini-square sq-orange" title="HTML5">5</span>
+            <span class="tech-mini-square sq-blue" title="CSS3">5</span>
+            <span class="tech-mini-square sq-yellow" title="JavaScript">js</span>
+          </div>
+          <p class="project-body-desc">
+            Digital product catalogs, multi-lingual support, pricing assistance, buyer matching.
+          </p>
+        </article>
+
+        <!-- Project 3: SMART IRRIGATION SYSTEM -->
+        <article class="project-neon-card scroll-reveal delay-3">
+          <div class="card-header-icon-row">
+            <div class="card-neon-circle-icon">
+              <!-- Water droplet icon -->
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+              </svg>
+            </div>
+            <!-- Plant seedling visual -->
+            <div class="plant-sprout-wrap" aria-hidden="true">
+              <svg width="28" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22v-9" />
+                <path d="M12 13C8 9 3 10 3 10c0 0 1 5 6 5" />
+                <path d="M12 11c4-4 9-3 9-3 0 0-1 5-6 5" />
+              </svg>
+            </div>
+          </div>
+          <h3 class="project-card-title">SMART IRRIGATION SYSTEM</h3>
+          <p class="project-card-subtitle">Automated Hardware &amp; Sensor System</p>
+          <div class="project-tech-badge-wrap">
+            <span class="project-pill-tag">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="6.5" cy="12" r="4.5" />
+                <circle cx="17.5" cy="12" r="4.5" />
+                <line x1="5" y1="12" x2="8" y2="12" />
+                <line x1="16" y1="12" x2="19" y2="12" />
+                <line x1="17.5" y1="10.5" x2="17.5" y2="13.5" />
+              </svg>
+              Arduino, C/C++
+            </span>
+          </div>
+          <p class="project-body-desc">
+            Automated irrigation based on soil conditions.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 3: Education & Skills, Work Process, Quote Card -->
+    <section id="skills-process-section" class="three-column-grid scroll-reveal">
+      <!-- Column 1: Education & Skills -->
+      <div class="column-panel-card scroll-reveal delay-1">
+        <h2 class="panel-header-title">EDUCATION &amp; SKILLS</h2>
+
+        <span class="red-sub-label">EDUCATION</span>
+        <div class="ed-degree-text">B.Tech Information Technology</div>
+        <div class="ed-institution-text">Nehru Institute Of Engineering And Technology, Coimbatore — 2026 – Present
+        </div>
+
+        <span class="red-sub-label">SKILLS</span>
+        <div class="skills-cloud-wrap">
+          <span class="skill-capsule-tag">Python</span>
+          <span class="skill-capsule-tag">Java</span>
+          <span class="skill-capsule-tag">HTML</span>
+          <span class="skill-capsule-tag">CSS</span>
+          <span class="skill-capsule-tag">JavaScript</span>
+          <span class="skill-capsule-tag">Data Structures &amp; Algorithms</span>
+          <span class="skill-capsule-tag">Git</span>
+          <span class="skill-capsule-tag">GitHub</span>
+          <span class="skill-capsule-tag">VS Code</span>
+          <span class="skill-capsule-tag">Artificial Intelligence</span>
+          <span class="skill-capsule-tag">Microsoft Azure</span>
+        </div>
+      </div>
+
+      <!-- Column 2: Work Process -->
+      <div class="column-panel-card scroll-reveal delay-2">
+        <h2 class="panel-header-title">WORK PROCESS</h2>
+        <div class="process-timeline-list">
+          <!-- Step 1: Explore -->
+          <div class="process-item-row">
+            <div class="process-circle-wrap">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </div>
+            <div class="process-content-group">
+              <span class="process-name-text">Explore</span>
+              <span class="process-desc-sub">Understand &amp; Analyze</span>
+            </div>
+          </div>
+
+          <!-- Step 2: Plan -->
+          <div class="process-item-row">
+            <div class="process-circle-wrap">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </div>
+            <div class="process-content-group">
+              <span class="process-name-text">Plan</span>
+              <span class="process-desc-sub">Plan How to Build</span>
+            </div>
+          </div>
+
+          <!-- Step 3: Build -->
+          <div class="process-item-row">
+            <div class="process-circle-wrap">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="16 18 22 12 16 6" />
+                <polyline points="8 6 2 12 8 18" />
+              </svg>
+            </div>
+            <div class="process-content-group">
+              <span class="process-name-text">Build</span>
+              <span class="process-desc-sub">Develop the Solution</span>
+            </div>
+          </div>
+
+          <!-- Step 4: Test -->
+          <div class="process-item-row">
+            <div class="process-circle-wrap">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+            </div>
+            <div class="process-content-group">
+              <span class="process-name-text">Test</span>
+              <span class="process-desc-sub">Ensure Quality</span>
+            </div>
+          </div>
+
+          <!-- Step 5: Improve -->
+          <div class="process-item-row">
+            <div class="process-circle-wrap">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="m12 15 2 2 4-4" />
+                <path
+                  d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
+                <path
+                  d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
+              </svg>
+            </div>
+            <div class="process-content-group">
+              <span class="process-name-text">Improve</span>
+              <span class="process-desc-sub">Enhance Performance</span>
+            </div>
+          </div>
+
+          <!-- Step 6: Deliver -->
+          <div class="process-item-row">
+            <div class="process-circle-wrap">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="m7.5 4.27 9 5.15" />
+                <path
+                  d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                <path d="m3.3 7 8.7 5 8.7-5" />
+                <path d="M12 22V12" />
+              </svg>
+            </div>
+            <div class="process-content-group">
+              <span class="process-name-text">Deliver</span>
+              <span class="process-desc-sub">Share the Impact</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Column 3: Quote Card -->
+      <div class="column-panel-card quote-showcase-panel scroll-reveal delay-3">
+        <div class="big-neon-quote-mark" aria-hidden="true">“</div>
+        <blockquote class="quote-statement">
+          Good technology turns ideas into useful experiences.
+        </blockquote>
+        <div class="quote-accent-bar"></div>
+        <div class="quote-mesh-graphic" aria-hidden="true">
+          <svg viewBox="0 0 200 60" width="100%" height="60" preserveAspectRatio="none">
+            <path d="M0 45 Q 50 10, 100 40 T 200 20" fill="none" stroke="rgba(255,42,58,0.5)" stroke-width="2" />
+            <path d="M0 55 Q 60 20, 120 50 T 200 35" fill="none" stroke="rgba(255,42,58,0.25)" stroke-width="1.5" />
+            <circle cx="150" cy="27" r="3" fill="#ff2a3a" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Bottom Call To Action & Working Contact Links -->
+    <footer id="contact-section" class="bottom-cta-section scroll-reveal">
+      <!-- Left: Big CTA Text -->
+      <div class="cta-message-left scroll-reveal delay-1">
+        <div class="cta-sub-lead">LET'S BUILD SOMETHING</div>
+        <div class="cta-hero-lead">
+          <span>GREAT TOGETHER.</span>
+          <span class="cta-arrows-icon">&gt;&gt;&gt;</span>
+        </div>
+      </div>
+
+      <!-- Right: Fully Functional Contact Links Card -->
+      <div class="contact-card-box scroll-reveal delay-2">
+        <!-- LinkedIn Link -->
+        <a href="https://linkedin.com/in/dev-darshan-017560398" target="_blank" rel="noopener noreferrer"
+          class="contact-action-item">
+          <div class="contact-disc-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+            </svg>
+          </div>
+          <span class="contact-link-url">linkedin.com/in/dev-darshan-017560398</span>
+        </a>
+
+        <!-- GitHub Link -->
+        <a href="https://github.com/devdarshan04" target="_blank" rel="noopener noreferrer" class="contact-action-item">
+          <div class="contact-disc-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+            </svg>
+          </div>
+          <span class="contact-link-url">github.com/devdarshan04</span>
+        </a>
+
+        <!-- LeetCode Link -->
+        <a href="https://leetcode.com/u/devdarshan48/" target="_blank" rel="noopener noreferrer"
+          class="contact-action-item">
+          <div class="contact-disc-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M13.483 0a1.374 1.374 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.266 5.266 0 0 0-1.209 2.104 5.35 5.35 0 0 0-.125.513 5.527 5.527 0 0 0 .062 2.362 5.83 5.83 0 0 0 .349 1.017 5.938 5.938 0 0 0 1.271 1.818l4.277 4.193.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.378 1.378 0 0 0-1.951-.003l-2.396 2.392a3.021 3.021 0 0 1-4.205.038l-.02-.019-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.68 2.68 0 0 1 .066-.523 2.545 2.545 0 0 1 .619-1.164L9.13 8.114l5.312-5.787a1.385 1.385 0 0 0-.96-2.327zM16.483 8.918a1.374 1.374 0 0 0-.972.402l-4.502 4.502a1.377 1.377 0 1 0 1.947 1.947l4.502-4.502a1.377 1.377 0 0 0-.975-2.349z" />
+            </svg>
+          </div>
+          <span class="contact-link-url">leetcode.com/u/devdarshan48/</span>
+        </a>
+
+        <!-- Email Link -->
+        <a href="mailto:devdharsan.g@gmail.com" class="contact-action-item">
+          <div class="contact-disc-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </svg>
+          </div>
+          <span class="contact-link-url">devdharsan.g@gmail.com</span>
+        </a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Complete High-Performance Scroll Script: Canvas Frame Scrubber + On-Scroll Section Triggers -->
+  <script>
+    (function () {
+      const TOTAL_FRAMES = 300;
+      const FRAME_PATH = index => `frames/ezgif-frame-${String(index + 1).padStart(3, '0')}.jpg`;
+
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const progressBar = document.getElementById('scroll-progress-bar');
+      const navDots = document.querySelectorAll('.nav-dot');
+      const revealElements = document.querySelectorAll('.scroll-reveal');
+
+      const images = new Array(TOTAL_FRAMES);
+      let targetProgress = 0;
+      let currentProgress = 0;
+      let lastRenderedIndex = -1;
+      let needsRedraw = true;
+      const LERP_FACTOR = 0.12;
+
+      // Handle DPR-aware canvas resize
+      function handleResize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(window.innerWidth * dpr);
+        canvas.height = Math.round(window.innerHeight * dpr);
+        needsRedraw = true;
+      }
+
+      window.addEventListener('resize', handleResize, { passive: true });
+
+      // Render image centered with aspect ratio containment
+      function renderImage(img) {
+        if (!img || !img.complete || !img.naturalWidth) return;
+
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const imgW = img.naturalWidth;
+        const imgH = img.naturalHeight;
+        const canvasRatio = canvas.width / canvas.height;
+        const imgRatio = imgW / imgH;
+
+        let drawW, drawH, drawX, drawY;
+
+        // Use contain logic with high-quality smoothing
+        if (canvasRatio > imgRatio) {
+          drawH = canvas.height;
+          drawW = canvas.height * imgRatio;
+          drawX = (canvas.width - drawW) / 2;
+          drawY = 0;
+        } else {
+          drawW = canvas.width;
+          drawH = canvas.width / imgRatio;
+          drawX = 0;
+          drawY = (canvas.height - drawH) / 2;
+        }
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, drawX, drawY, drawW, drawH);
+      }
+
+      // Find closest loaded frame if exact target frame is still streaming
+      function getBestLoadedFrame(targetIndex) {
+        if (images[targetIndex] && images[targetIndex].complete && images[targetIndex].naturalWidth > 0) {
+          return targetIndex;
+        }
+
+        for (let dist = 1; dist < TOTAL_FRAMES; dist++) {
+          const prev = targetIndex - dist;
+          if (prev >= 0 && images[prev] && images[prev].complete && images[prev].naturalWidth > 0) {
+            return prev;
+          }
+          const next = targetIndex + dist;
+          if (next < TOTAL_FRAMES && images[next] && images[next].complete && images[next].naturalWidth > 0) {
+            return next;
+          }
+        }
+        return -1;
+      }
+
+      // Preload images asynchronously
+      function preloadImages() {
+        for (let i = 0; i < TOTAL_FRAMES; i++) {
+          const img = new Image();
+          img.src = FRAME_PATH(i);
+          img.onload = () => {
+            needsRedraw = true;
+          };
+          images[i] = img;
+        }
+      }
+
+      // Continuous animation loop synchronized to scroll physics
+      function animationLoop() {
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+        const scrollHeight = Math.max(
+          document.documentElement.scrollHeight,
+          document.body.scrollHeight
+        );
+        const maxScroll = scrollHeight - window.innerHeight;
+
+        targetProgress = maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0;
+
+        // Update top progress bar
+        if (progressBar) {
+          progressBar.style.width = (targetProgress * 100).toFixed(2) + '%';
+        }
+
+        // Smooth physics interpolation (LERP)
+        const diff = targetProgress - currentProgress;
+        if (Math.abs(diff) > 0.0001) {
+          currentProgress += diff * LERP_FACTOR;
+          needsRedraw = true;
+        } else if (currentProgress !== targetProgress) {
+          currentProgress = targetProgress;
+          needsRedraw = true;
+        }
+
+        // Scrub frames based on scroll interpolation
+        const targetIndex = Math.min(
+          TOTAL_FRAMES - 1,
+          Math.max(0, Math.round(currentProgress * (TOTAL_FRAMES - 1)))
+        );
+
+        const bestIndex = getBestLoadedFrame(targetIndex);
+
+        if (bestIndex !== -1 && (bestIndex !== lastRenderedIndex || needsRedraw)) {
+          const img = images[bestIndex];
+          if (img && img.complete && img.naturalWidth > 0) {
+            renderImage(img);
+            lastRenderedIndex = bestIndex;
+            needsRedraw = false;
+          }
+        }
+
+        requestAnimationFrame(animationLoop);
+      }
+
+      // IntersectionObserver for Scroll-Triggered Section Entrance Animations
+      function setupScrollObserver() {
+        const observerOptions = {
+          root: null,
+          rootMargin: '0px 0px -40px 0px',
+          threshold: 0.08
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-in-view');
+            }
+          });
+        }, observerOptions);
+
+        revealElements.forEach(el => {
+          // If already in initial viewport, mark visible immediately
+          const rect = el.getBoundingClientRect();
+          if (rect.top < window.innerHeight * 0.95) {
+            el.classList.add('is-in-view');
+          }
+          observer.observe(el);
+        });
+      }
+
+      // Side Navigation Active Dot Tracking
+      function setupSectionSpy() {
+        const sections = [
+          { id: 'hero-section', el: document.getElementById('hero-section') },
+          { id: 'projects-section', el: document.getElementById('projects-section') },
+          { id: 'skills-process-section', el: document.getElementById('skills-process-section') },
+          { id: 'contact-section', el: document.getElementById('contact-section') }
+        ];
+
+        window.addEventListener('scroll', () => {
+          const scrollPos = window.scrollY + window.innerHeight * 0.35;
+
+          sections.forEach((sec, idx) => {
+            if (!sec.el) return;
+            const top = sec.el.offsetTop;
+            const height = sec.el.offsetHeight;
+
+            if (scrollPos >= top && scrollPos < top + height) {
+              navDots.forEach(d => d.classList.remove('active'));
+              if (navDots[idx]) {
+                navDots[idx].classList.add('active');
+              }
+            }
+          });
+        }, { passive: true });
+      }
+
+      // Smooth 3D Parallax Tilt Effect on Laptop with Physics Interpolation
+      function setupLaptopParallax() {
+        const laptopBox = document.querySelector('.laptop-showcase-box');
+        if (!laptopBox) return;
+
+        let targetTiltX = 0;
+        let targetTiltY = 0;
+        let currentTiltX = 0;
+        let currentTiltY = 0;
+
+        window.addEventListener('mousemove', (e) => {
+          const rect = laptopBox.getBoundingClientRect();
+          // Check if cursor is in proximity of the hero section
+          const isNear = (
+            e.clientX >= rect.left - 240 &&
+            e.clientX <= rect.right + 240 &&
+            e.clientY >= rect.top - 240 &&
+            e.clientY <= rect.bottom + 240
+          );
+
+          if (isNear) {
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+            targetTiltX = (y / rect.height) * -16;
+            targetTiltY = (x / rect.width) * 16;
+          } else {
+            targetTiltX = 0;
+            targetTiltY = 0;
+          }
+        }, { passive: true });
+
+        laptopBox.addEventListener('mouseleave', () => {
+          targetTiltX = 0;
+          targetTiltY = 0;
+        });
+
+        function updateTiltPhysics() {
+          currentTiltX += (targetTiltX - currentTiltX) * 0.08;
+          currentTiltY += (targetTiltY - currentTiltY) * 0.08;
+
+          laptopBox.style.transform = `perspective(1200px) rotateX(${currentTiltX.toFixed(2)}deg) rotateY(${currentTiltY.toFixed(2)}deg)`;
+          requestAnimationFrame(updateTiltPhysics);
+        }
+
+        requestAnimationFrame(updateTiltPhysics);
+      }
+
+      // Initialize
+      handleResize();
+      preloadImages();
+      setupScrollObserver();
+      setupSectionSpy();
+      setupLaptopParallax();
+      requestAnimationFrame(animationLoop);
+    })();
+  </script>
+</body>
+
+</html>
